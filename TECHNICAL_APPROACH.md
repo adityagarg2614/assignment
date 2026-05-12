@@ -1,8 +1,9 @@
 # Technical Approach Document
 ## Wishify Greeting Card Assignment
 
-**Submitted by:** [Your Name]  
-**Date:** [Submission Date]
+**Submitted by:** Aditya Garg 
+
+**Date:** 13/05/2026
 
 ---
 
