@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight, UserRound, WandSparkles } from "lucide-react";
-import GuestSessionButton from "@/components/GuestSessionButton";
+import GuestOnboardingButton from "@/components/GuestOnboardingButton";
 
 interface AuthLandingActionsProps {
   hasSession: boolean;
@@ -31,14 +31,13 @@ export default function AuthLandingActions({
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <GuestSessionButton
-          mode="start"
+        <GuestOnboardingButton
           redirectTo="/home"
           className="inline-flex items-center justify-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-6 py-3 text-sm font-semibold text-amber-800 transition-all hover:-translate-y-0.5 hover:bg-amber-100"
         >
           <UserRound className="h-4 w-4" />
           Continue as guest
-        </GuestSessionButton>
+        </GuestOnboardingButton>
 
         {hasSession && (
           <Link
