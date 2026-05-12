@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ITemplate } from "@/types";
 import GreetingCard from "@/components/GreetingCard";
 import ShareButton from "@/components/ShareButton";
+import { useGuestProfile } from "@/hooks/useGuestProfile";
 import { ArrowLeft, Download, Info, Sparkles } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -13,6 +14,7 @@ export default function CardDetailPage() {
   const { id } = useParams();
   const router = useRouter();
   const { user, isLoaded } = useUser();
+  const { profile: guestProfile, isLoaded: guestProfileLoaded } = useGuestProfile();
   const [template, setTemplate] = useState<ITemplate | null>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [loading, setLoading] = useState(true);
@@ -36,7 +38,14 @@ export default function CardDetailPage() {
     if (id) fetchTemplate();
   }, [id]);
 
-  if (!isLoaded || loading) {
+  useEffect(() => {
+    if (!isLoaded || user || !guestProfileLoaded) return;
+    if (!guestProfile) {
+      router.replace("/");
+    }
+  }, [guestProfile, guestProfileLoaded, isLoaded, router, user]);
+
+  if (!isLoaded || loading || (!user && !guestProfileLoaded)) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-4">
         <Skeleton className="aspect-4/5 w-full max-w-sm rounded-4xl" />
@@ -58,6 +67,9 @@ export default function CardDetailPage() {
     );
   }
 
+  const activeDisplayName = user?.firstName || guestProfile?.name || "Guest";
+  const activeAvatarUrl = user?.imageUrl || guestProfile?.photoDataUrl || "";
+
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.18),transparent_26%),linear-gradient(180deg,#0f172a_0%,#111827_45%,#1e293b_100%)] px-4 py-6 text-white">
       <div className="mx-auto max-w-6xl">
@@ -78,8 +90,8 @@ export default function CardDetailPage() {
           <div className="rounded-4xl border border-white/10 bg-white/8 p-4 shadow-[0_24px_80px_rgba(15,23,42,0.35)] backdrop-blur-xl">
             <GreetingCard
               template={template}
-              displayName={user?.firstName || "User"}
-              avatarURL={user?.imageUrl || ""}
+              displayName={activeDisplayName}
+              avatarURL={activeAvatarUrl}
               className="overflow-hidden rounded-[1.75rem] shadow-2xl"
               onGenerated={setCanvas}
             />
@@ -157,9 +169,9 @@ export default function CardDetailPage() {
                 <Info className="h-5 w-5 text-indigo-200" />
               </div>
               <p className="text-sm leading-6 text-slate-300">
-                Your name and photo are pulled from the signed-in profile when available,
-                and guest mode falls back to a default identity so the personalization flow
-                still stays easy to explain during a walkthrough.
+                Your name and photo are pulled either from the signed-in profile or from
+                the guest setup you completed before entering the app, so the personalization
+                flow stays clear and easy to explain during a walkthrough.
               </p>
             </div>
           </div>

@@ -8,6 +8,7 @@ import GreetingCard from "@/components/GreetingCard";
 import PremiumModal from "@/components/PremiumModal";
 import { ToastContainer, ToastData } from "@/components/Toast";
 import GuestSessionButton from "@/components/GuestSessionButton";
+import { useGuestProfile } from "@/hooks/useGuestProfile";
 import { useFreeTrial } from "@/hooks/useFreeTrial";
 import { cn } from "@/lib/utils";
 import {
@@ -59,6 +60,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastData[]>([]);
+  const { profile: guestProfile, isLoaded: guestProfileLoaded } = useGuestProfile();
 
   const { isTrialActive, daysLeft, startTrial, hasTrialBeenUsed } = useFreeTrial();
 
@@ -99,6 +101,13 @@ export default function HomePage() {
     fetchTemplates();
   }, [activeCategory]);
 
+  useEffect(() => {
+    if (!isLoaded || user || !guestProfileLoaded) return;
+    if (!guestProfile) {
+      router.replace("/");
+    }
+  }, [guestProfile, guestProfileLoaded, isLoaded, router, user]);
+
   const handleTemplateClick = (template: ITemplate) => {
     const isPremiumUser = user?.publicMetadata?.isPremium === true;
     const hasAccess = isPremiumUser || isTrialActive;
@@ -119,7 +128,10 @@ export default function HomePage() {
       ? "Trending templates for every occasion"
       : `${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)} templates`;
 
-  if (!isLoaded) return null;
+  if (!isLoaded || (!user && !guestProfileLoaded)) return null;
+
+  const activeDisplayName = user?.firstName || guestProfile?.name || "Guest";
+  const activeAvatarUrl = user?.imageUrl || guestProfile?.photoDataUrl || "";
 
   return (
     <main className="min-h-screen text-slate-900">
@@ -154,7 +166,7 @@ export default function HomePage() {
 
           <div className="hidden items-center gap-2 rounded-full border border-white/70 bg-white/80 px-3 py-2 text-xs font-medium text-slate-500 shadow-sm md:flex">
             <Star className="h-3.5 w-3.5 text-amber-400" />
-            {user ? "Signed-in home experience" : "Guest home experience"}
+            {user ? "Signed-in home experience" : `${activeDisplayName}'s guest home`}
           </div>
 
           <div className="flex items-center gap-3">
@@ -446,8 +458,8 @@ export default function HomePage() {
                 >
                   <GreetingCard
                     template={template}
-                    displayName={user?.firstName || "Guest"}
-                    avatarURL={user?.imageUrl || ""}
+                    displayName={activeDisplayName}
+                    avatarURL={activeAvatarUrl}
                     className="overflow-hidden rounded-3xl shadow-md transition-shadow group-hover:shadow-xl"
                   />
                   <div className="mt-4 flex items-start justify-between gap-3">
