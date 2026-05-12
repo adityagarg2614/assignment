@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { GUEST_PROFILE_STORAGE_KEY } from "@/hooks/useGuestProfile";
 
 interface GuestSessionButtonProps {
   mode: "start" | "end";
@@ -25,6 +26,9 @@ export default function GuestSessionButton({
       await fetch("/api/guest-session", {
         method: mode === "start" ? "POST" : "DELETE",
       });
+      if (mode === "end" && typeof window !== "undefined") {
+        localStorage.removeItem(GUEST_PROFILE_STORAGE_KEY);
+      }
       router.push(redirectTo);
       router.refresh();
     } catch (error) {
